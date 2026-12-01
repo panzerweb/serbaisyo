@@ -87,9 +87,9 @@ All authenticated users land in the **Customer Portal** by default. Approved **V
 - `/app/requests` — All hardware & software requests with status filters
 - `/app/repairs/new` — Multi-step repair intake (Select Vendor/Service -> Device -> Issue/Photos -> Single Address -> Review/Consent)
 - `/app/repairs/:id` — Order detail hub with tabs:
-  - `/pickup` (display Customer Pickup QR + vendor drop-off coordinates if `CUSTOMER_DROPOFF`)
+  - `/pickup` (display Customer Pickup QR + privacy-scoped Leaflet map: `Customer` & `Meeting Place`, plus `Vendor` shop pin only if `CUSTOMER_DROPOFF` per `D-03`)
   - `/quotation` (view diagnosis, itemized versioned quote, optional deposit terms, warranty snapshot, `tel:` call CTA, Approve/Decline)
-  - `/return` (propose & confirm return slot + return mode details)
+  - `/return` (propose & confirm return slot + return mode details & privacy-scoped map pins)
   - `/verify-return` (scan Staff/Vendor Return QR + condition acknowledgment)
   - `/payments` (payment summary, deposit/final receipts, remaining balance)
 - `/app/software/new` & `/app/software/:id` — Software inquiry form & stage tracker
@@ -100,7 +100,7 @@ All authenticated users land in the **Customer Portal** by default. Approved **V
 - `/vendor` — Overview KPIs (incoming requests, awaiting receipt, in repair, ready for return, net earnings & payable balance)
 - `/vendor/requests` — Status-tabbed queue (`Incoming`, `Awaiting Pickup`, `Awaiting Receipt`, `In Repair`, `Ready for Return`, `Returning`, `Completed`, `Rejected/Cancelled` — exact filter mapping in [04-backend-workflow-and-logic.md](./04-backend-workflow-and-logic.md))
 - `/vendor/repairs/:id` — Dedicated hardware order workspace:
-  - Accept/Reject -> Configure Pickup/Return mode (`STAFF_PICKUP` / `VENDOR_PICKUP` / `CUSTOMER_DROPOFF` & return equivalents)
+  - Accept/Reject -> Configure Pickup/Return mode (`STAFF_PICKUP` / `VENDOR_PICKUP` / `CUSTOMER_DROPOFF` & return equivalents), set optional `Meeting Place` pin, and view 3-point Leaflet route map (`Vendor`, `Meeting Place`, `Customer` + Google Maps directions link per `D-03`)
   - Record diagnosis, build/send versioned quotations (+ optional parts deposit), mark `parts_ordered_at`, log repair work & QA checklist
   - Record direct Cash/GCash payments & inspect QR handover history
 - `/vendor/scanner` — Scan Staff QR (workshop receipt) or Customer QR (`VENDOR_PICKUP`/`CUSTOMER_DROPOFF`), and display Vendor Return QR
@@ -111,7 +111,7 @@ All authenticated users land in the **Customer Portal** by default. Approved **V
 
 ### Independent Staff Workspace (Approved Staff Only — Task-Scoped `BR-02`)
 - `/staff` — Active pickup & return assignments summary
-- `/staff/tasks` & `/staff/tasks/:taskId` — Task details only (order ref, customer `service_address`, vendor shop pin, `tel:` contacts, device summary, **static 3-point Leaflet/OpenStreetMap map + Google Maps directions link** per `D-03`)
+- `/staff/tasks` & `/staff/tasks/:taskId` — Task details only (order ref, customer `service_address`, `Meeting Place` & vendor shop pins, `tel:` contacts, device summary, **4-point Leaflet/OpenStreetMap map** with client-side browser GPS `Staff` pin + *"Refresh My Pin"* + Google Maps multi-stop directions link per `D-03`)
 - `/staff/scanner` — Task-validated QR scanner (Customer QR on pickup; Vendor QR on return) + display Staff QR
 - `/staff/cash` & `/staff/remittances` — `staff_held_cash` balance & remittance batch submission to **Platform Admin** (`D-09`)
 - `/staff/history` & `/staff/notifications`

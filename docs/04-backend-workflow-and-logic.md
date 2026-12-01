@@ -98,7 +98,7 @@ Every FastAPI route resolves the current user via session cookie dependency and 
 | **Staff** | Active `STAFF` role AND exists active `job_assignments` row with `assignee_id == current_user.id` (`BR-02`). All `/vendor/*` routes hard-return `403 FORBIDDEN_ROLE`. | `404` on unassigned request; `403` on `/vendor/*` |
 | **Admin** | Active `ADMIN` role. Destructive/override actions require non-empty `reason` and write `audit_logs`. | `403 FORBIDDEN_ROLE` |
 
-*DTO Separation:* Customer serializers strip `diagnoses.internal_notes`, `payments.collector_note`, staff remittance data, and vendor commission/payout data. Staff task serializers expose only order ref, device summary, contact `tel:`, `service_address`, vendor shop pin, and `map_points` for Leaflet/OSM (`D-03`).
+*DTO Separation & Map Privacy (`D-03`, `BR-01`, `BR-02`):* Customer serializers strip `diagnoses.internal_notes`, `payments.collector_note`, staff remittance data, and vendor commission/payout data; `map_context` returns only `customer` + `meeting_place` pins (including `vendor` shop pin **only** when `CUSTOMER_DROPOFF` or `CUSTOMER_PICKUP_AT_SHOP` is active). Vendor serializers return 3 saved pins (`customer`, `meeting_place`, `vendor`) on own active orders. Staff task serializers expose only order ref, device summary, contact `tel:`, `service_address`, and 4-point `map_context` (3 saved pins from API + `client_gps_pin: "STAFF"` plotted client-side via `navigator.geolocation`—backend never stores or broadcasts Staff personal GPS).
 
 ---
 

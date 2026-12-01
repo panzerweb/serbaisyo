@@ -30,7 +30,7 @@
 - Hardware repair intake targeting one chosen vendor with **one immutable shared pickup/return address snapshot** (`BR-04`).
 - Vendor-isolated order queues with independent **Pickup** and **Return** assignments across 3 fulfillment modes (`D-07`, `BR-05`).
 - Short-lived, single-use **QR handover verification** (4-QR with independent staff; 2-QR when vendor self-handles) plus admin-audited OTP fallback (`BR-06`, `BR-07`).
-- Static **3-point map pin view** (Leaflet/OpenStreetMap + Google Maps directions deep link) on Staff task screens (`D-03`).
+- Privacy-scoped **3-or-4-point Leaflet/OpenStreetMap routing map** + Google Maps multi-stop directions link (4 points with client-side browser GPS `Staff` pin when Staff is assigned; 3 points when Vendor self-handles; zero live GPS streaming — `D-03`).
 - Technician/vendor diagnosis, server-calculated **versioned quotations** with optional parts deposit & snapshotted warranty terms, and explicit customer approval gate (`BR-08`, `BR-09`, `D-08`, `D-10`).
 - Manual **Cash** and manually verified **GCash** payment recording (default pay-before-return-QR with admin-only receivable exception), receipts, balance calculation, and append-only adjustments (`BR-11`, `BR-13`, `D-08`).
 - **Platform-Centralized Cash Remittance** (Staff -> Platform Admin), configurable delivery fees & optional platform commission %, tracked **Vendor Payouts**, expense logging, and non-double-counted financial reporting (`BR-12`, `D-09`).
@@ -55,7 +55,7 @@
 | **Guest** | Public | Browse catalog, vendors, coverage areas, policies; register/login. | Cannot submit requests, view quotes, or scan QR codes. |
 | **Customer** *(Default)* | Own records only | Submit repair/software requests to one vendor; track progress; display pickup QR; approve/decline quotes; confirm return slots; scan return QR; view receipts; apply as Vendor or Staff. | Cannot self-approve requests (`BR-03`) or read other customers' records. |
 | **Vendor / Service Provider** | Own shop & orders only | Manage vendor profile, shop coordinates, diagnostic fee, warranty defaults & services (`1 -> N`); accept/reject requests; configure 3-mode pickup/return assignments; scan/present handover QRs; record diagnosis, quotes, parts-ordered status, work logs & direct payments; view own payouts/transactions. | Zero visibility into other vendors' orders (`BR-01`); cannot confirm staff cash remittances (`D-09`). |
-| **Staff (Independent Deliverer)** | Assigned tasks only | View assigned pickup/return tasks + static 3-point map pins; scan/present handover QRs; record doorstep payments (if authorized); view staff-held cash & submit cash remittance batches to Platform Admin. | **Zero access to any Vendor Dashboard** or unassigned orders (`BR-02`). |
+| **Staff (Independent Deliverer)** | Assigned tasks only | View assigned pickup/return tasks + 4-point route map (`Customer`, `Meeting Place`, `Vendor` + client-side `Staff` GPS pin); scan/present handover QRs; record doorstep payments (if authorized); view staff-held cash & submit cash remittance batches to Platform Admin. | **Zero access to any Vendor Dashboard** or unassigned orders (`BR-02`). |
 | **Platform Admin / Finance** | System-wide | Approve/suspend Vendor & Staff applications; oversee disputes & audited overrides (OTP fallback, receivable exceptions, payment reversals); verify/dispute staff cash remittances & record vendor payouts (`D-09`); configure serviceable areas, fees & commission % (`D-10`); view reports & audit logs. | Every privileged override requires a mandatory reason and audit log (`BR-13`). |
 
 ---
@@ -91,7 +91,7 @@ flowchart LR
 ```
 
 ### Technical Stack Summary (`D-05`, `D-06`)
-- **Frontend:** Vue 3 + TypeScript + Vue Router + Tailwind CSS + Pinia (session & notification state only; authoritative order/money data fetched from API) + Leaflet/OpenStreetMap for static 3-point Staff task maps (`D-03`).
+- **Frontend:** Vue 3 + TypeScript + Vue Router + Tailwind CSS + Pinia (session & notification state only; authoritative order/money data fetched from API) + Leaflet/OpenStreetMap for privacy-scoped 3-or-4-point routing maps (`D-03`).
 - **Backend:** FastAPI (Python 3.12+), Pydantic v2, SQLAlchemy 2.x, Alembic migrations. OpenAPI spec exposed at `/api/docs` (protected in production).
 - **Database:** PostgreSQL 16+. `UUID` primary keys, `BIGINT *_centavos` monetary columns, `TIMESTAMPTZ` UTC at rest (displayed in Philippine Time `Asia/Manila` `UTC+8`), `JSONB` snapshots.
 - **Storage:** Storage-provider abstraction backed by private local disk in dev and S3-compatible object storage (Cloudflare R2 or Supabase Storage) in prod via short-lived signed/permission-checked URLs.

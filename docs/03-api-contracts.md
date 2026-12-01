@@ -61,7 +61,7 @@
 | Method & Path | Access Guard | Idem | Purpose & Rule Refs |
 | :--- | :--- | :---: | :--- |
 | `POST /repairs` | Customer | Yes | Submit hardware repair to one `vendor_id` + `service_id` with single `service_address` (`BR-01`, `BR-04`). Returns `201`. |
-| `GET /repairs`, `GET /repairs/{id}` | Customer / Owner Vendor / Assigned Staff / Admin | No | Role-redacted repair list/detail + derived progress & permitted next actions (`BR-01`, `BR-02`). |
+| `GET /repairs`, `GET /repairs/{id}` | Customer / Owner Vendor / Assigned Staff / Admin | No | Role-redacted repair list/detail + derived progress, permitted next actions & privacy-scoped `map_context` (`BR-01`, `BR-02`, `D-03`). |
 | `POST /repairs/{id}/cancel` | Customer / Admin | Yes | Cancel pending/eligible request with mandatory `reason`; triggers deposit refund eligibility check (`D-08`). |
 | `GET /repairs/{id}/timeline` | Authorized | No | Role-filtered `status_events` history. |
 | `POST /repairs/{id}/attachments`, `GET /attachments/{id}/url` | Authorized | No | Upload private evidence photo; fetch short-lived permission-checked download URL (`D-06`). |
@@ -104,11 +104,11 @@
 | `POST /repairs/{id}/work-logs`, `POST /repairs/{id}/repair-outcome` | Owner Vendor | Yes | Log repair work + QA checklist; set `REPAIRED` / `UNREPAIRABLE` / `REPAIR_FAILED`. |
 | `POST /repairs/{id}/return-schedules`, `POST /return-schedules/{id}/vendor-confirm`, `POST /return-schedules/{id}/customer-confirm` | Customer / Owner Vendor | Yes | Mutually confirm return window before return dispatch. |
 
-### 2.7 Independent Staff Tasks, Static 3-Point Map & Cash Remittances (`BR-02`, `D-03`, `D-09`)
+### 2.7 Independent Staff Tasks, 4-Point Route Map & Cash Remittances (`BR-02`, `D-03`, `D-09`)
 
 | Method & Path | Access Guard | Idem | Purpose & Rule Refs |
 | :--- | :--- | :---: | :--- |
-| `GET /staff/tasks`, `GET /staff/tasks/{taskId}` | Assigned Staff only | No | Return active assigned task details + `map_points` (customer pin, vendor shop pin, optional meeting pin) + Google Maps directions URL (`D-03`). |
+| `GET /staff/tasks`, `GET /staff/tasks/{taskId}` | Assigned Staff only | No | Return active assigned task details + `map_context` (`mode: "4_POINT"`, saved `customer`/`meeting_place`/`vendor` pins, `client_gps_pin: "STAFF"` for Leaflet browser geolocation, `google_maps_directions_url` — `D-03`). |
 | `GET /staff/cash-position` | Staff | No | Unremitted confirmed `CASH` collections, pending batches, and `staff_held_cash`. |
 | `GET /cash-remittances`, `POST /cash-remittances`, `POST /cash-remittances/{id}/submit` | Staff (own) / Admin (all) | Yes | Create/submit cash remittance batch allocated to confirmed cash payments (`BR-12`, `D-09`). |
 
@@ -153,10 +153,30 @@
   "staff_id": "0194-staff-uuid",
   "window_start": "2026-12-05T01:00:00Z",
   "window_end": "2026-12-05T03:00:00Z",
-  "meeting_location": null
+  "meeting_location": {
+    "label": "Panabo Public Market Gate",
+    "address": "National Hwy, Panabo City",
+    "lat": 7.3094,
+    "lng": 125.6851
+  }
 }
 ```
-*When `fulfillment_mode` is `VENDOR_PICKUP` or `CUSTOMER_DROPOFF`, `staff_id` must be `null` (server assigns `assignee_id = vendor.owner_user_id`).*
+*`meeting_location` is optional (falls back to Customer `service_address` if `null`) and powers the `Meeting Place` pin on 3-or-4-point maps (`D-03`, `D-07`). When `fulfillment_mode` is `VENDOR_PICKUP` or `CUSTOMER_DROPOFF`, `staff_id` must be `null` (server assigns `assignee_id = vendor.owner_user_id`).*
+
+### Role-Scoped `map_context` Response Snippet (`GET /repairs/{id}` & `GET /staff/tasks/{taskId}`)
+```json
+{
+  "mode": "4_POINT",
+  "pins": {
+    "customer": { "label": "Customer Address", "lat": 7.3081, "lng": 125.6842 },
+    "meeting_place": { "label": "Panabo Public Market Gate", "lat": 7.3094, "lng": 125.6851 },
+    "vendor": { "label": "Vendor Workshop", "lat": 7.3120, "lng": 125.6810 }
+  },
+  "client_gps_pin": "STAFF",
+  "google_maps_directions_url": "https://www.google.com/maps/dir/?api=1&..."
+}
+```
+*Privacy scoping (`04` Sec. 3): Staff receives all 3 saved pins + `client_gps_pin: "STAFF"` (4th pin plotted client-side via `navigator.geolocation`). Vendor receives `mode: "3_POINT"` or `"4_POINT"` with `customer`, `meeting_place`, `vendor` (`client_gps_pin: null`). Customer receives `customer` + `meeting_place`, with `vendor` included **only** when `CUSTOMER_DROPOFF` or `CUSTOMER_PICKUP_AT_SHOP` is active.*
 
 ### Issue & Verify Handover QR — `POST /api/v1/repairs/{id}/handover-tokens` & `/handovers/verify`
 ```json
