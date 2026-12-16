@@ -1,44 +1,48 @@
-# Serbaisyo
+# .
 
-Serbaisyo is a multi-service, multi-vendor digital marketplace connecting customers with registered service providers (**Vendors**) and independent field delivery personnel (**Staff**) for hardware repairs and software service inquiries.
+This template should help get you started developing with Vue 3 in Vite.
 
-> **Project Status:** Specification & Architecture Phase — core technical specs (`00`, `01`, `03`–`06`, `08`) are active; application scaffolding (`frontend/`, `backend/`) begins in Phase 0.
+## Recommended IDE Setup
 
-## Tech Stack
+[VS Code](https://code.visualstudio.com/) + [Vue (Official)](https://marketplace.visualstudio.com/items?itemName=Vue.volar) (and disable Vetur).
 
-| Layer | Technology | Reference |
-| :--- | :--- | :--- |
-| **Frontend** | Vue 3, TypeScript, Vue Router, Tailwind CSS, Pinia, Leaflet/OSM | [00-decisions.md](./docs/00-decisions.md) (`D-03`, `D-05`) |
-| **Backend** | FastAPI (Python 3.12+), Pydantic v2, SQLAlchemy 2.x, Alembic | [00-decisions.md](./docs/00-decisions.md) (`D-06`) |
-| **Database & Storage** | PostgreSQL 16+, local private disk (dev) / S3-compatible R2 or Supabase (prod) | [00-decisions.md](./docs/00-decisions.md) (`D-06`) |
+## Recommended Browser Setup
 
-## Repository Structure
+- Chromium-based browsers (Chrome, Edge, Brave, etc.):
+  - [Vue.js devtools](https://chromewebstore.google.com/detail/vuejs-devtools/nhdogjmejiglipccpnnnanhbledajbpd)
+  - [Turn on Custom Object Formatter in Chrome DevTools](http://bit.ly/object-formatters)
+- Firefox:
+  - [Vue.js devtools](https://addons.mozilla.org/en-US/firefox/addon/vue-js-devtools/)
+  - [Turn on Custom Object Formatter in Firefox DevTools](https://fxdx.dev/firefox-devtools-custom-object-formatters/)
 
-```text
-serbaisyo/
-├── README.md        # Repository hub (this file)
-├── docs/            # Canonical technical specs, decisions, schemas & API contracts
-│   └── README.md    # Documentation index, reading order, and domain glossary
-├── backend/         # [Planned — Phase 0] FastAPI REST API + Alembic (will include backend/README.md)
-└── frontend/        # [Planned — Phase 0] Vue 3 web client (will include frontend/README.md)
+## Type Support for `.vue` Imports in TS
+
+TypeScript cannot handle type information for `.vue` imports by default, so we replace the `tsc` CLI with `vue-tsc` for type checking. In editors, we need [Volar](https://marketplace.visualstudio.com/items?itemName=Vue.volar) to make the TypeScript language service aware of `.vue` types.
+
+## Customize configuration
+
+See [Vite Configuration Reference](https://vite.dev/config/).
+
+## Project Setup
+
+```sh
+npm install
 ```
 
-## Documentation
+### Compile and Hot-Reload for Development
 
-All architecture decisions, business rules, database schemas, API contracts, and user flows live under [`docs/`](./docs/README.md):
+```sh
+npm run dev
+```
 
-- **Start here:** [docs/README.md](./docs/README.md) — Reading order, document index, and canonical glossary
-- **Product scope & architecture:** [docs/01-project-breakdown.md](./docs/01-project-breakdown.md)
-- **Locked decisions:** [docs/00-decisions.md](./docs/00-decisions.md) (`D-01`–`D-11`)
-- **System invariants:** [docs/05-business-rules.md](./docs/05-business-rules.md) (`BR-01`–`BR-14`)
+### Type-Check, Compile and Minify for Production
 
-## Local Development
+```sh
+npm run build
+```
 
-Application code is not scaffolded yet. Once Phase 0 begins:
-- End-to-end local setup and operational walkthroughs will live in `docs/07-runthrough-guide.md`.
-- Service-specific commands (migrations, dev servers, tests) will live in `backend/README.md` and `frontend/README.md`.
+### Lint with [ESLint](https://eslint.org/)
 
-## README & Documentation Conventions
-
-- **One canonical owner per topic:** Never copy specs, schemas, or setup commands across multiple READMEs—link to the owning file instead.
-- **Scoped subfolder READMEs:** Add a `README.md` only to self-contained top-level directories (`docs/`, `backend/`, `frontend/`, and future `infra/` or `scripts/` if added).
+```sh
+npm run lint
+```
