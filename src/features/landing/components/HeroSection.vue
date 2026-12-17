@@ -5,7 +5,7 @@ import { MapPin, Search, ArrowRight, ShieldCheck, LayoutGrid } from 'lucide-vue-
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { useGeolocation } from '@/features/geolocation/composables/useGeoLocation'
+import { useGeolocation } from '@/features/geolocation/composables/useGeolocation'
 
 const { location, loading, fetchLocation } = useGeolocation()
 
